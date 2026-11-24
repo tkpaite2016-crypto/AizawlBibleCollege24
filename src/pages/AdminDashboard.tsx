@@ -123,6 +123,11 @@ export default function AdminDashboard() {
   const [greetingSaving, setGreetingSaving] = useState(false);
   const [greetingSuccess, setGreetingSuccess] = useState(false);
 
+  // Christmas theme
+  const [christmasEnabled, setChristmasEnabled] = useState(false);
+  const [christmasSnow, setChristmasSnow] = useState(true);
+  const [christmasSaving, setChristmasSaving] = useState(false);
+
   // Notice form
   const [showNoticeForm, setShowNoticeForm] = useState(false);
   const [noticeForm, setNoticeForm] = useState({
@@ -243,6 +248,8 @@ export default function AdminDashboard() {
     setGreetingName(getSetting('principal_greeting_name'));
     setGreetingTitle(getSetting('principal_greeting_title'));
     setGreetingImageUrl(getSetting('principal_greeting_image'));
+    setChristmasEnabled(getSetting('christmas_theme_enabled') === 'true');
+    setChristmasSnow(getSetting('christmas_theme_snow') !== 'false');
 
     // Razorpay
     setRazorpayEnabled(getSetting('razorpay_enabled') === 'true');
@@ -408,6 +415,31 @@ export default function AdminDashboard() {
     setGreetingImageUrl(publicUrl);
     await supabase.from('site_settings').upsert({ setting_key: 'principal_greeting_image', setting_value: publicUrl }, { onConflict: 'setting_key' });
     setGreetingImageUploading(false);
+  }
+
+  // ── Christmas theme ──────────────────────────────────────────
+  async function saveChristmasTheme(nextEnabled: boolean, nextSnow: boolean) {
+    setChristmasSaving(true);
+    const { error } = await supabase
+      .from('site_settings')
+      .upsert([
+        { setting_key: 'christmas_theme_enabled', setting_value: nextEnabled ? 'true' : 'false' },
+        { setting_key: 'christmas_theme_snow', setting_value: nextSnow ? 'true' : 'false' },
+      ], { onConflict: 'setting_key' });
+    if (error) {
+      toast.error('Failed to save Christmas theme', error.message);
+    } else {
+      setSiteSettings((prev) => {
+        const updated = new Map(prev.map((s) => [s.setting_key, s]));
+        for (const s of [{ setting_key: 'christmas_theme_enabled', setting_value: nextEnabled ? 'true' : 'false' }, { setting_key: 'christmas_theme_snow', setting_value: nextSnow ? 'true' : 'false' }]) {
+          const existing = updated.get(s.setting_key);
+          if (existing) updated.set(s.setting_key, { ...existing, setting_value: s.setting_value });
+          else updated.set(s.setting_key, { id: crypto.randomUUID(), setting_type: 'text' as const, description: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...s } as SiteSetting);
+        }
+        return [...updated.values()];
+      });
+    }
+    setChristmasSaving(false);
   }
 
   // ── User CRUD ────────────────────────────────────────────────
@@ -2147,6 +2179,38 @@ export default function AdminDashboard() {
                       {heroOpacitySaving ? <><Loader className="w-4 h-4 animate-spin" /> Saving...</> : <><Save className="w-4 h-4" /> Save</>}
                     </button>
                   </div>
+                </div>
+              </div>
+
+              {/* Christmas Theme */}
+              <div className="card p-6">
+                <div className="flex items-center gap-3 mb-1">
+                  <span className="text-xl" aria-hidden="true">🎄</span>
+                  <h2 className="font-serif font-bold text-navy-900 text-lg">Christmas Theme</h2>
+                </div>
+                <p className="text-slate-500 text-sm mb-4">Show Santa waving at the edge of the screen, a reindeer sleigh flying across dropping gifts, and falling snow on all public pages.</p>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                    <button type="button" disabled={christmasSaving} onClick={() => { const next = !christmasEnabled; setChristmasEnabled(next); saveChristmasTheme(next, christmasSnow); }}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${christmasEnabled ? 'bg-green-600' : 'bg-slate-300'}`}>
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${christmasEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </button>
+                    <div>
+                      <p className="font-medium text-navy-900 text-sm">Enable Christmas Theme</p>
+                      <p className="text-xs text-slate-500">{christmasEnabled ? 'Santa, reindeer and snow are live for all visitors' : 'All Christmas effects are hidden'}</p>
+                    </div>
+                  </div>
+                  <div className={`flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200 transition-opacity ${christmasEnabled ? '' : 'opacity-50'}`}>
+                    <button type="button" disabled={christmasSaving || !christmasEnabled} onClick={() => { const next = !christmasSnow; setChristmasSnow(next); saveChristmasTheme(christmasEnabled, next); }}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${christmasSnow ? 'bg-navy-700' : 'bg-slate-300'}`}>
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${christmasSnow ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </button>
+                    <div>
+                      <p className="font-medium text-navy-900 text-sm">Falling Snowflakes</p>
+                      <p className="text-xs text-slate-500">{christmasSnow ? 'Snow falls gently across the screen' : 'No snow — only Santa and the reindeer'}</p>
+                    </div>
+                  </div>
+                  {christmasSaving && <p className="text-xs text-slate-400 flex items-center gap-1.5"><Loader className="w-3.5 h-3.5 animate-spin" /> Saving...</p>}
                 </div>
               </div>
 

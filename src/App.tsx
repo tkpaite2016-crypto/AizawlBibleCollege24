@@ -7,6 +7,7 @@ import LoadingSpinner from './components/LoadingSpinner';
 import WhatsAppButton from './components/WhatsAppButton';
 import GlobalChat from './components/GlobalChat';
 import PrincipalGreetingModal from './components/PrincipalGreetingModal';
+import ChristmasTheme from './components/ChristmasTheme';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import RouterErrorBoundary from './components/RouterErrorBoundary';
@@ -144,6 +145,7 @@ export default function App() {
           <GlobalChat open={chatOpen} onClose={() => setChatOpen(false)} />
           {!user && <PWAInstallPrompt />}
           <PrincipalGreetingModal />
+          <ChristmasTheme />
         </div>
       </ErrorBoundary>
     </ToastProvider>
