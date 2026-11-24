@@ -55,10 +55,10 @@ function SantaFigure() {
       <path d="M36 32 Q38 12 55 12 Q72 12 74 27 L74 32 Z" fill="#D6403A" />
       <rect x="34" y="28" width="42" height="8" rx="4" fill="#ffffff" />
       <circle cx="55" cy="12" r="5.5" fill="#ffffff" />
-      {/* Waving arm */}
+      {/* Waving arm (hangs down while walking, raises to wave) */}
       <g className="xmas-santa-arm">
-        <rect x="77" y="60" width="9" height="28" rx="4.5" fill="#C2372F" transform="rotate(-20 81 64)" />
-        <circle cx="93" cy="56" r="7" fill="#F7F5F0" />
+        <rect x="76.5" y="64" width="9" height="26" rx="4.5" fill="#C2372F" />
+        <circle cx="81" cy="92" r="7" fill="#F7F5F0" />
       </g>
       {/* Boots */}
       <ellipse cx="43" cy="109" rx="9" ry="5" fill="#333" />
@@ -151,7 +151,7 @@ export default function ChristmasTheme() {
       )}
 
       {/* Reindeer & sleigh flying across, dropping gifts */}
-      <div className="xmas-fly fixed top-14 sm:top-16 left-0 z-30">
+      <div className="xmas-fly fixed top-14 sm:top-16 left-0 z-[70]">
         <span className="xmas-gift xmas-gift-1" style={{ left: '64px' }}>🎁</span>
         <span className="xmas-gift xmas-gift-2" style={{ left: '104px' }}>🎁</span>
         <span className="xmas-bob block">
@@ -159,12 +159,14 @@ export default function ChristmasTheme() {
         </span>
       </div>
 
-      {/* Santa waving at the bottom edge */}
-      <div className="xmas-santa-in fixed bottom-1 left-1 sm:bottom-3 sm:left-3 z-40 flex flex-col items-center">
-        <div className="xmas-bubble mb-1 rounded-2xl bg-white/95 border-2 border-red-500 px-3 py-1.5 shadow-lg">
+      {/* Santa walks in from the left, crosses the screen, turns and waves at the far edge */}
+      <div className="xmas-santa-journey fixed bottom-1 left-1 sm:bottom-3 sm:left-3 z-40 flex flex-col items-center">
+        <div className="xmas-bob mb-1 rounded-2xl bg-white/95 border-2 border-red-500 px-3 py-1.5 shadow-lg">
           <p className="text-[11px] sm:text-xs font-bold text-red-600 whitespace-nowrap">Merry Christmas!</p>
         </div>
-        <SantaFigure />
+        <div className="xmas-bob">
+          <SantaFigure />
+        </div>
       </div>
     </div>
   );

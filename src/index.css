@@ -419,29 +419,56 @@
 .xmas-gift { position: absolute; top: 14px; font-size: 15px; animation: xmas-gift-drop 4.5s linear infinite; }
 .xmas-gift-2 { animation-delay: 2.2s; }
 
-@keyframes xmas-santa-walk-in {
-  from { transform: translateX(-130%); }
-  to   { transform: translateX(0); }
-}
-.xmas-santa-in { animation: xmas-santa-walk-in 2.2s ease-out both; }
-
-@keyframes xmas-wave {
-  0%, 100% { transform: rotate(-20deg); }
-  50%      { transform: rotate(-52deg); }
-}
-.xmas-santa-arm { transform-origin: 81px 64px; animation: xmas-wave 1.1s ease-in-out infinite; }
-
-@keyframes xmas-bubble-pop {
-  0%, 12% { opacity: 0; transform: scale(0.6); }
-  22%, 88% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.9); }
-}
-.xmas-bubble { animation: xmas-bubble-pop 4s ease-in-out infinite; }
-
 @media (prefers-reduced-motion: reduce) {
-  .xmas-flake, .xmas-fly, .xmas-bob, .xmas-gift, .xmas-santa-in, .xmas-santa-arm, .xmas-bubble {
+  .xmas-flake, .xmas-fly, .xmas-bob, .xmas-gift, .xmas-santa-journey, .xmas-santa-arm, .xmas-bubble {
     animation: none;
   }
-  .xmas-santa-in { transform: translateX(0); }
   .xmas-bubble { opacity: 1; }
 }
+
+/* ── Santa journey: walk across, turn, wave ────────────────── */
+@keyframes xmas-walk-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+.xmas-santa-journey { animation: xmas-santa-journey 16s ease-in-out infinite; will-change: transform; }
+.xmas-santa-journey > .xmas-bob { animation: xmas-walk-bob 0.5s ease-in-out infinite; }
+
+@keyframes xmas-santa-journey {
+  /* pause just off-screen, then walk in from the left edge, in profile, facing right */
+  0%   { transform: translateX(-110vw); }
+  4%   { transform: translateX(-110vw); }
+  /* cross the entire screen */
+  62%  { transform: translateX(0); }
+  /* settle at the right edge, still in profile */
+  72%  { transform: translateX(calc(100vw - clamp(76px, 13vw, 116px) - 4px)); }
+  74%  { transform: translateX(calc(100vw - clamp(76px, 13vw, 116px) - 4px)) scaleX(-1); }
+  /* turned to face the visitor, waving until the cycle restarts */
+  98%  { transform: translateX(calc(100vw - clamp(76px, 13vw, 116px) - 4px)) scaleX(-1); }
+  /* walk off toward the left again, in profile */
+  100% { transform: translateX(-110vw); }
+}
+
+/* Arm hangs while walking; waves once Santa has turned at the far edge. */
+@keyframes xmas-arm-wave {
+  0%, 74%  { transform: rotate(0deg); }
+  75%      { transform: rotate(-40deg); }
+  78%      { transform: rotate(-150deg); }
+  80%      { transform: rotate(-60deg); }
+  82%      { transform: rotate(-150deg); }
+  84%      { transform: rotate(-60deg); }
+  86%      { transform: rotate(-150deg); }
+  88%      { transform: rotate(-60deg); }
+  90%      { transform: rotate(-150deg); }
+  92%      { transform: rotate(-70deg); }
+  /* lower the arm again before walking off */
+  96%, 100% { transform: rotate(0deg); }
+}
+.xmas-santa-journey .xmas-santa-arm { animation: xmas-arm-wave 16s ease-in-out infinite; transform-origin: 81px 66px; }
+
+@keyframes xmas-bubble-journey {
+  0%, 76%   { opacity: 0; transform: scale(0.6); }
+  79%, 93%  { opacity: 1; transform: scale(1); }
+  96%, 100% { opacity: 0; transform: scale(0.9); }
+}
+.xmas-santa-journey .xmas-bubble { animation: xmas-bubble-journey 16s ease-in-out infinite; }
