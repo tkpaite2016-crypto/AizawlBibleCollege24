@@ -124,7 +124,7 @@ export default function ChristmasTheme() {
           <p className="text-[11px] sm:text-xs font-bold text-red-600 whitespace-nowrap">Merry Christmas!</p>
         </div>
         <img
-          src="/images/image copy.png"
+          src="/images/santa-claus.png"
           alt="Santa waving and carrying Christmas gifts"
           className="xmas-santa-image drop-shadow-lg"
         />
