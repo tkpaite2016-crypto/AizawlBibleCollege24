@@ -27,46 +27,6 @@ function ReindeerSleigh() {
   );
 }
 
-function SantaFigure() {
-  return (
-    <svg viewBox="0 0 108 118" className="w-[clamp(76px,13vw,116px)] h-auto drop-shadow-lg" aria-hidden="true">
-      {/* Sack of gifts */}
-      <ellipse cx="15" cy="102" rx="13" ry="12" fill="#8A5A33" />
-      <path d="M8 94 q7 -8 14 0" stroke="#5F3D20" strokeWidth="2.5" fill="none" />
-      <rect x="8" y="100" width="8" height="7" rx="1" fill="#D6403A" />
-      <rect x="18" y="96" width="7" height="6" rx="1" fill="#2E7D32" />
-      {/* Ground arm (holding sack) */}
-      <rect x="24" y="66" width="9" height="26" rx="4.5" fill="#C2372F" />
-      {/* Body */}
-      <ellipse cx="55" cy="84" rx="30" ry="27" fill="#D6403A" />
-      <rect x="27" y="88" width="56" height="9" rx="4.5" fill="#4A2F1B" />
-      <rect x="51" y="88" width="8" height="9" fill="#E8B04B" />
-      {/* Head */}
-      <circle cx="55" cy="40" r="19" fill="#F8C9A4" />
-      <ellipse cx="55" cy="54" rx="17" ry="13" fill="#F7F5F0" />
-      <ellipse cx="48" cy="49" rx="6.5" ry="3.2" fill="#ffffff" />
-      <ellipse cx="62" cy="49" rx="6.5" ry="3.2" fill="#ffffff" />
-      <circle cx="55" cy="46" r="3.6" fill="#E8A284" />
-      <circle cx="47.5" cy="38" r="2.2" fill="#333333" />
-      <circle cx="62.5" cy="38" r="2.2" fill="#333333" />
-      <circle cx="42.5" cy="44" r="3.2" fill="#F3A18E" opacity="0.65" />
-      <circle cx="67.5" cy="44" r="3.2" fill="#F3A18E" opacity="0.65" />
-      {/* Hat */}
-      <path d="M36 32 Q38 12 55 12 Q72 12 74 27 L74 32 Z" fill="#D6403A" />
-      <rect x="34" y="28" width="42" height="8" rx="4" fill="#ffffff" />
-      <circle cx="55" cy="12" r="5.5" fill="#ffffff" />
-      {/* Waving arm (hangs down while walking, raises to wave) */}
-      <g className="xmas-santa-arm">
-        <rect x="76.5" y="64" width="9" height="26" rx="4.5" fill="#C2372F" />
-        <circle cx="81" cy="92" r="7" fill="#F7F5F0" />
-      </g>
-      {/* Boots */}
-      <ellipse cx="43" cy="109" rx="9" ry="5" fill="#333" />
-      <ellipse cx="67" cy="109" rx="9" ry="5" fill="#333" />
-    </svg>
-  );
-}
-
 export default function ChristmasTheme() {
   const [enabled, setEnabled] = useState(false);
   const [snow, setSnow] = useState(true);
@@ -159,14 +119,15 @@ export default function ChristmasTheme() {
         </span>
       </div>
 
-      {/* Santa walks in from the left, crosses the screen, turns and waves at the far edge */}
       <div className="xmas-santa-journey fixed bottom-1 left-1 sm:bottom-3 sm:left-3 z-40 flex flex-col items-center">
-        <div className="xmas-bob mb-1 rounded-2xl bg-white/95 border-2 border-red-500 px-3 py-1.5 shadow-lg">
+        <div className="xmas-santa-caption rounded-2xl bg-white/95 border-2 border-red-500 px-3 py-1.5 shadow-lg">
           <p className="text-[11px] sm:text-xs font-bold text-red-600 whitespace-nowrap">Merry Christmas!</p>
         </div>
-        <div className="xmas-bob">
-          <SantaFigure />
-        </div>
+        <img
+          src="/images/image copy.png"
+          alt="Santa waving and carrying Christmas gifts"
+          className="xmas-santa-image drop-shadow-lg"
+        />
       </div>
     </div>
   );

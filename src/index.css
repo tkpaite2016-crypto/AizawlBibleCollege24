@@ -420,55 +420,62 @@
 .xmas-gift-2 { animation-delay: 2.2s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .xmas-flake, .xmas-fly, .xmas-bob, .xmas-gift, .xmas-santa-journey, .xmas-santa-arm, .xmas-bubble {
+  .xmas-flake, .xmas-fly, .xmas-bob, .xmas-santa-journey, .xmas-santa-image, .xmas-santa-caption {
     animation: none;
   }
-  .xmas-bubble { opacity: 1; }
+  .xmas-santa-journey { transform: translateX(calc(100vw - 100% - 8px)); }
+  .xmas-santa-caption { opacity: 1; }
 }
 
-/* ── Santa journey: walk across, turn, wave ────────────────── */
-@keyframes xmas-walk-bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-4px); }
+/* Santa walks across once, jumps and waves at the far edge, then resets off-screen. */
+.xmas-santa-journey {
+  --xmas-santa-width: clamp(104px, 22vw, 190px);
+  width: var(--xmas-santa-width);
+  animation: xmas-santa-journey 16s linear infinite;
+  will-change: transform;
 }
-.xmas-santa-journey { animation: xmas-santa-journey 16s ease-in-out infinite; will-change: transform; }
-.xmas-santa-journey > .xmas-bob { animation: xmas-walk-bob 0.5s ease-in-out infinite; }
+
+.xmas-santa-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: xmas-santa-bob 0.65s ease-in-out infinite, xmas-santa-wave 16s ease-in-out infinite;
+  transform-origin: 50% 92%;
+}
 
 @keyframes xmas-santa-journey {
-  /* pause just off-screen, then walk in from the left edge, in profile, facing right */
-  0%   { transform: translateX(-110vw); }
-  4%   { transform: translateX(-110vw); }
-  /* cross the entire screen */
-  62%  { transform: translateX(0); }
-  /* settle at the right edge, still in profile */
-  72%  { transform: translateX(calc(100vw - clamp(76px, 13vw, 116px) - 4px)); }
-  74%  { transform: translateX(calc(100vw - clamp(76px, 13vw, 116px) - 4px)) scaleX(-1); }
-  /* turned to face the visitor, waving until the cycle restarts */
-  98%  { transform: translateX(calc(100vw - clamp(76px, 13vw, 116px) - 4px)) scaleX(-1); }
-  /* walk off toward the left again, in profile */
-  100% { transform: translateX(-110vw); }
+  0%, 8% {
+    transform: translateX(calc(-100% - 16px)) translateY(0);
+  }
+  68% {
+    transform: translateX(calc(100vw - 100% - 8px)) translateY(0);
+  }
+  72% {
+    transform: translateX(calc(100vw - 100% - 8px)) translateY(-42px) scale(1.06);
+  }
+  76%, 100% {
+    transform: translateX(calc(100vw - 100% - 8px)) translateY(0);
+  }
 }
 
-/* Arm hangs while walking; waves once Santa has turned at the far edge. */
-@keyframes xmas-arm-wave {
-  0%, 74%  { transform: rotate(0deg); }
-  75%      { transform: rotate(-40deg); }
-  78%      { transform: rotate(-150deg); }
-  80%      { transform: rotate(-60deg); }
-  82%      { transform: rotate(-150deg); }
-  84%      { transform: rotate(-60deg); }
-  86%      { transform: rotate(-150deg); }
-  88%      { transform: rotate(-60deg); }
-  90%      { transform: rotate(-150deg); }
-  92%      { transform: rotate(-70deg); }
-  /* lower the arm again before walking off */
-  96%, 100% { transform: rotate(0deg); }
+@keyframes xmas-santa-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
 }
-.xmas-santa-journey .xmas-santa-arm { animation: xmas-arm-wave 16s ease-in-out infinite; transform-origin: 81px 66px; }
 
-@keyframes xmas-bubble-journey {
-  0%, 76%   { opacity: 0; transform: scale(0.6); }
-  79%, 93%  { opacity: 1; transform: scale(1); }
-  96%, 100% { opacity: 0; transform: scale(0.9); }
+@keyframes xmas-santa-wave {
+  0%, 72% { rotate: 0deg; }
+  76% { rotate: -3deg; }
+  80% { rotate: 3deg; }
+  84% { rotate: -3deg; }
+  88% { rotate: 3deg; }
+  92% { rotate: -2deg; }
+  96%, 100% { rotate: 0deg; }
 }
-.xmas-santa-journey .xmas-bubble { animation: xmas-bubble-journey 16s ease-in-out infinite; }
+
+@keyframes xmas-santa-caption {
+  0%, 73% { opacity: 0; transform: scale(0.6); }
+  77%, 96% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+.xmas-santa-caption { animation: xmas-santa-caption 16s ease-in-out infinite; }
