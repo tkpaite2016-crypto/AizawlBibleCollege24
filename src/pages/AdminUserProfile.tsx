@@ -478,8 +478,8 @@ export default function AdminUserProfile() {
                     <MarksheetDocument
                       studentName={marksheet.student_name || profile.full_name || 'Student'}
                       course={marksheet.course_override || profile.course || ''}
-                      abNumber={profile.ab_number}
-                      pataRegNo={profile.pata_reg_no}
+                      abNumber={profile.ab_number ?? undefined}
+                      pataRegNo={profile.pata_reg_no ?? undefined}
                       marks={marksheetMarks.filter((m) => m.subject_name.trim())}
                       finalGrade={marksheet.final_grade ?? undefined}
                       gpa={marksheet.gpa}

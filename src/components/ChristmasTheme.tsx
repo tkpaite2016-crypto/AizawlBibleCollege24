@@ -81,8 +81,8 @@ export default function ChristmasTheme() {
   const [snow, setSnow] = useState(true);
   const [displaySettings, setDisplaySettings] = useState(DEFAULT_DISPLAY_SETTINGS);
 
-  const flakes = useMemo(() =>
-    Array.from({ length: displaySettings.snowDensity }, (_, i) => ({
+  const flakes = useMemo(
+    () => Array.from({ length: displaySettings.snowDensity }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
       size: displaySettings.snowflakeSize * (0.65 + Math.random() * 0.7),
@@ -92,7 +92,8 @@ export default function ChristmasTheme() {
       drift: Math.random() > 0.5 ? 1 : -1,
       char: ['\u2744', '\u2745', '\u2746'][i % 3],
     })),
-  ], [displaySettings.snowDensity, displaySettings.snowflakeSize]);
+    [displaySettings.snowDensity, displaySettings.snowflakeSize],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -138,8 +139,6 @@ export default function ChristmasTheme() {
       supabase.removeChannel(channel);
     };
   }, []);
-
-  const [displaySettings, setDisplaySettings] = useState(DEFAULT_DISPLAY_SETTINGS);
 
   if (!enabled) return null;
 

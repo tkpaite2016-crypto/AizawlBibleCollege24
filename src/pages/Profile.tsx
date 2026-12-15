@@ -1145,7 +1145,7 @@ export default function Profile() {
                   <label className="label">Payment Method</label>
                   <select
                     value={paymentForm.payment_method}
-                    onChange={(e) => setPaymentForm((f) => ({ ...f, payment_method: e.target.value as Transaction['payment_method'] }))}
+                    onChange={(e) => setPaymentForm((f) => ({ ...f, payment_method: e.target.value as 'cash' | 'bank_transfer' | 'online' | 'cheque' }))}
                     className="input-field"
                   >
                     {razorpayEnabled && razorpayKeyId && (

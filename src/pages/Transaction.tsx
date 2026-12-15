@@ -381,7 +381,7 @@ export default function Transaction() {
     setPayForm({
       amount: request ? String(request.amount) : '',
       payment_method: 'cash',
-      payment_type: request?.payment_type ?? 'fee',
+      payment_type: request?.payment_type === 'mess' ? 'mess' : request?.payment_type === 'other' ? 'other' : 'fee',
       notes: '',
     });
     setPayError('');
@@ -700,7 +700,7 @@ export default function Transaction() {
                     <label className="label">Payment Method</label>
                     <select
                       value={payForm.payment_method}
-                      onChange={(e) => setPayForm((f) => ({ ...f, payment_method: e.target.value as Transaction['payment_method'] }))}
+                      onChange={(e) => setPayForm((f) => ({ ...f, payment_method: e.target.value as 'cash' | 'bank_transfer' | 'online' | 'cheque' }))}
                       className="input-field"
                     >
                       {razorpayEnabled && razorpayKeyId && <option value="online">Pay Online (Razorpay)</option>}
