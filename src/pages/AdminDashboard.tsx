@@ -32,6 +32,24 @@ type ConfirmConfig = {
   onConfirm: () => void;
 };
 
+type ChristmasDisplaySettings = {
+  santaSize: number;
+  reindeerSize: number;
+  giftSize: number;
+  snowflakeSize: number;
+  snowDensity: number;
+  flightSpeed: number;
+};
+
+const DEFAULT_CHRISTMAS_DISPLAY: ChristmasDisplaySettings = {
+  santaSize: 150,
+  reindeerSize: 144,
+  giftSize: 15,
+  snowflakeSize: 10,
+  snowDensity: 34,
+  flightSpeed: 22,
+};
+
 function StatCard({ label, value, icon: Icon, color }: { label: string; value: number; icon: React.ElementType; color: string }) {
   return (
     <div className="card p-5 flex items-center gap-4">
@@ -126,6 +144,7 @@ export default function AdminDashboard() {
   // Christmas theme
   const [christmasEnabled, setChristmasEnabled] = useState(false);
   const [christmasSnow, setChristmasSnow] = useState(true);
+  const [christmasDisplay, setChristmasDisplay] = useState(DEFAULT_CHRISTMAS_DISPLAY);
   const [christmasSaving, setChristmasSaving] = useState(false);
 
   // Notice form
@@ -250,6 +269,14 @@ export default function AdminDashboard() {
     setGreetingImageUrl(getSetting('principal_greeting_image'));
     setChristmasEnabled(getSetting('christmas_theme_enabled') === 'true');
     setChristmasSnow(getSetting('christmas_theme_snow') !== 'false');
+    setChristmasDisplay({
+      santaSize: Number(getSetting('christmas_santa_size')) || DEFAULT_CHRISTMAS_DISPLAY.santaSize,
+      reindeerSize: Number(getSetting('christmas_reindeer_size')) || DEFAULT_CHRISTMAS_DISPLAY.reindeerSize,
+      giftSize: Number(getSetting('christmas_gift_size')) || DEFAULT_CHRISTMAS_DISPLAY.giftSize,
+      snowflakeSize: Number(getSetting('christmas_snowflake_size')) || DEFAULT_CHRISTMAS_DISPLAY.snowflakeSize,
+      snowDensity: Number(getSetting('christmas_snow_density')) || DEFAULT_CHRISTMAS_DISPLAY.snowDensity,
+      flightSpeed: Number(getSetting('christmas_flight_speed')) || DEFAULT_CHRISTMAS_DISPLAY.flightSpeed,
+    });
 
     // Razorpay
     setRazorpayEnabled(getSetting('razorpay_enabled') === 'true');
@@ -420,24 +447,33 @@ export default function AdminDashboard() {
   // ── Christmas theme ──────────────────────────────────────────
   async function saveChristmasTheme(nextEnabled: boolean, nextSnow: boolean) {
     setChristmasSaving(true);
-    const { error } = await supabase
-      .from('site_settings')
-      .upsert([
-        { setting_key: 'christmas_theme_enabled', setting_value: nextEnabled ? 'true' : 'false' },
-        { setting_key: 'christmas_theme_snow', setting_value: nextSnow ? 'true' : 'false' },
-      ], { onConflict: 'setting_key' });
+    const updates = [
+      { setting_key: 'christmas_theme_enabled', setting_value: nextEnabled ? 'true' : 'false' },
+      { setting_key: 'christmas_theme_snow', setting_value: nextSnow ? 'true' : 'false' },
+      { setting_key: 'christmas_santa_size', setting_value: String(christmasDisplay.santaSize) },
+      { setting_key: 'christmas_reindeer_size', setting_value: String(christmasDisplay.reindeerSize) },
+      { setting_key: 'christmas_gift_size', setting_value: String(christmasDisplay.giftSize) },
+      { setting_key: 'christmas_snowflake_size', setting_value: String(christmasDisplay.snowflakeSize) },
+      { setting_key: 'christmas_snow_density', setting_value: String(christmasDisplay.snowDensity) },
+      { setting_key: 'christmas_flight_speed', setting_value: String(christmasDisplay.flightSpeed) },
+    ];
+    const { error } = await supabase.from('site_settings').upsert(updates, { onConflict: 'setting_key' });
     if (error) {
       toast.error('Failed to save Christmas theme', error.message);
     } else {
       setSiteSettings((prev) => {
         const updated = new Map(prev.map((s) => [s.setting_key, s]));
-        for (const s of [{ setting_key: 'christmas_theme_enabled', setting_value: nextEnabled ? 'true' : 'false' }, { setting_key: 'christmas_theme_snow', setting_value: nextSnow ? 'true' : 'false' }]) {
-          const existing = updated.get(s.setting_key);
-          if (existing) updated.set(s.setting_key, { ...existing, setting_value: s.setting_value });
-          else updated.set(s.setting_key, { id: crypto.randomUUID(), setting_type: 'text' as const, description: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...s } as SiteSetting);
+        for (const setting of updates) {
+          const existing = updated.get(setting.setting_key);
+          if (existing) updated.set(setting.setting_key, { ...existing, setting_value: setting.setting_value });
+          else updated.set(setting.setting_key, {
+            id: crypto.randomUUID(), setting_type: 'text' as const, description: null,
+            created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...setting,
+          } as SiteSetting);
         }
         return [...updated.values()];
       });
+      toast.success('Christmas theme settings saved');
     }
     setChristmasSaving(false);
   }
@@ -2188,7 +2224,7 @@ export default function AdminDashboard() {
                   <span className="text-xl" aria-hidden="true">🎄</span>
                   <h2 className="font-serif font-bold text-navy-900 text-lg">Christmas Theme</h2>
                 </div>
-                <p className="text-slate-500 text-sm mb-4">Show Santa waving at the edge of the screen, a reindeer sleigh flying across dropping gifts, and falling snow on all public pages.</p>
+                <p className="text-slate-500 text-sm mb-4">Control the festive characters, gift drops, sleigh movement, and snowfall shown on public pages.</p>
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
                     <button type="button" disabled={christmasSaving} onClick={() => { const next = !christmasEnabled; setChristmasEnabled(next); saveChristmasTheme(next, christmasSnow); }}
@@ -2210,7 +2246,43 @@ export default function AdminDashboard() {
                       <p className="text-xs text-slate-500">{christmasSnow ? 'Snow falls gently across the screen' : 'No snow — only Santa and the reindeer'}</p>
                     </div>
                   </div>
-                  {christmasSaving && <p className="text-xs text-slate-400 flex items-center gap-1.5"><Loader className="w-3.5 h-3.5 animate-spin" /> Saving...</p>}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 pt-3">
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><label className="label text-xs">Santa size</label><span className="text-xs font-semibold text-navy-700">{christmasDisplay.santaSize}px</span></div>
+                      <input type="range" min="80" max="260" step="5" value={christmasDisplay.santaSize} onChange={(e) => setChristmasDisplay((current) => ({ ...current, santaSize: Number(e.target.value) }))} className="w-full" aria-label="Santa size" />
+                      <p className="text-xs text-slate-400 mt-1">Adjusts the provided Santa image.</p>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><label className="label text-xs">Reindeer and sleigh size</label><span className="text-xs font-semibold text-navy-700">{christmasDisplay.reindeerSize}px</span></div>
+                      <input type="range" min="80" max="240" step="4" value={christmasDisplay.reindeerSize} onChange={(e) => setChristmasDisplay((current) => ({ ...current, reindeerSize: Number(e.target.value) }))} className="w-full" aria-label="Reindeer and sleigh size" />
+                      <p className="text-xs text-slate-400 mt-1">Keeps the flying decoration at the top edge.</p>
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><label className="label text-xs">Gift size</label><span className="text-xs font-semibold text-navy-700">{christmasDisplay.giftSize}px</span></div>
+                      <input type="range" min="8" max="32" step="1" value={christmasDisplay.giftSize} onChange={(e) => setChristmasDisplay((current) => ({ ...current, giftSize: Number(e.target.value) }))} className="w-full" aria-label="Gift size" />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><label className="label text-xs">Snowflake size</label><span className="text-xs font-semibold text-navy-700">{christmasDisplay.snowflakeSize}px</span></div>
+                      <input type="range" min="4" max="20" step="1" value={christmasDisplay.snowflakeSize} onChange={(e) => setChristmasDisplay((current) => ({ ...current, snowflakeSize: Number(e.target.value) }))} className="w-full" aria-label="Snowflake size" disabled={!christmasSnow} />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><label className="label text-xs">Snowfall amount</label><span className="text-xs font-semibold text-navy-700">{christmasDisplay.snowDensity} flakes</span></div>
+                      <input type="range" min="10" max="70" step="2" value={christmasDisplay.snowDensity} onChange={(e) => setChristmasDisplay((current) => ({ ...current, snowDensity: Number(e.target.value) }))} className="w-full" aria-label="Snowfall amount" disabled={!christmasSnow} />
+                    </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-1"><label className="label text-xs">Sleigh flight speed</label><span className="text-xs font-semibold text-navy-700">{christmasDisplay.flightSpeed}s</span></div>
+                      <input type="range" min="10" max="40" step="1" value={christmasDisplay.flightSpeed} onChange={(e) => setChristmasDisplay((current) => ({ ...current, flightSpeed: Number(e.target.value) }))} className="w-full" aria-label="Sleigh flight speed" />
+                      <p className="text-xs text-slate-400 mt-1">Lower seconds means a faster flight.</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onClick={() => setChristmasDisplay(DEFAULT_CHRISTMAS_DISPLAY)} className="text-sm text-slate-500 hover:text-navy-700 transition-colors">Reset display values</button>
+                    <button type="button" onClick={() => saveChristmasTheme(christmasEnabled, christmasSnow)} disabled={christmasSaving} className="btn-primary flex items-center gap-2">
+                      {christmasSaving ? <><Loader className="w-4 h-4 animate-spin" /> Saving...</> : <><Save className="w-4 h-4" /> Save Christmas Settings</>}
+                    </button>
+                  </div>
                 </div>
               </div>
 

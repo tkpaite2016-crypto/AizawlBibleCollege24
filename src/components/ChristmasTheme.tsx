@@ -2,10 +2,59 @@ import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 const SETTINGS_POLL_MS = 30000;
+const DISPLAY_SETTING_KEYS = [
+  'christmas_santa_size',
+  'christmas_reindeer_size',
+  'christmas_gift_size',
+  'christmas_snowflake_size',
+  'christmas_snow_density',
+  'christmas_flight_speed',
+];
 
-function ReindeerSleigh() {
+type ChristmasDisplaySettings = {
+  santaSize: number;
+  reindeerSize: number;
+  giftSize: number;
+  snowflakeSize: number;
+  snowDensity: number;
+  flightSpeed: number;
+};
+
+const DEFAULT_DISPLAY_SETTINGS: ChristmasDisplaySettings = {
+  santaSize: 150,
+  reindeerSize: 144,
+  giftSize: 15,
+  snowflakeSize: 10,
+  snowDensity: 34,
+  flightSpeed: 22,
+};
+
+function clamp(value: number, minimum: number, maximum: number): number {
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
+function applyDisplaySetting(
+  settings: ChristmasDisplaySettings,
+  key: string,
+  rawValue: string,
+): ChristmasDisplaySettings {
+  const value = Number(rawValue);
+  if (!Number.isFinite(value)) return settings;
+
+  switch (key) {
+    case 'christmas_santa_size': return { ...settings, santaSize: clamp(value, 80, 260) };
+    case 'christmas_reindeer_size': return { ...settings, reindeerSize: clamp(value, 80, 240) };
+    case 'christmas_gift_size': return { ...settings, giftSize: clamp(value, 8, 32) };
+    case 'christmas_snowflake_size': return { ...settings, snowflakeSize: clamp(value, 4, 20) };
+    case 'christmas_snow_density': return { ...settings, snowDensity: clamp(Math.round(value), 10, 70) };
+    case 'christmas_flight_speed': return { ...settings, flightSpeed: clamp(value, 10, 40) };
+    default: return settings;
+  }
+}
+
+function ReindeerSleigh({ width }: { width: number }) {
   return (
-    <svg viewBox="0 0 150 78" className="w-28 sm:w-36 h-auto drop-shadow-md" aria-hidden="true">
+    <svg viewBox="0 0 150 78" style={{ width }} className="h-auto drop-shadow-md" aria-hidden="true">
       {/* Sleigh */}
       <path d="M6 34 q-4 20 16 20 h30 v-9 h-27 q-10 0 -9 -11 z" fill="#C0392B" />
       <path d="M10 32 q16 5 34 2 l5 12 q-22 5 -40 -2 z" fill="#D6403A" />
@@ -30,19 +79,20 @@ function ReindeerSleigh() {
 export default function ChristmasTheme() {
   const [enabled, setEnabled] = useState(false);
   const [snow, setSnow] = useState(true);
+  const [displaySettings, setDisplaySettings] = useState(DEFAULT_DISPLAY_SETTINGS);
 
   const flakes = useMemo(() =>
-    Array.from({ length: 34 }, (_, i) => ({
+    Array.from({ length: displaySettings.snowDensity }, (_, i) => ({
       id: i,
       left: Math.random() * 100,
-      size: 7 + Math.random() * 9,
+      size: displaySettings.snowflakeSize * (0.65 + Math.random() * 0.7),
       duration: 8 + Math.random() * 10,
       delay: -Math.random() * 18,
       opacity: 0.45 + Math.random() * 0.45,
       drift: Math.random() > 0.5 ? 1 : -1,
       char: ['\u2744', '\u2745', '\u2746'][i % 3],
     })),
-  []);
+  ], [displaySettings.snowDensity, displaySettings.snowflakeSize]);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,8 +101,12 @@ export default function ChristmasTheme() {
       const { data } = await supabase
         .from('site_settings')
         .select('setting_key, setting_value')
-        .in('setting_key', ['christmas_theme_enabled', 'christmas_theme_snow']);
+        .in('setting_key', ['christmas_theme_enabled', 'christmas_theme_snow', ...DISPLAY_SETTING_KEYS]);
       if (cancelled || !data) return;
+      setDisplaySettings((current) => data.reduce(
+        (settings, row) => applyDisplaySetting(settings, row.setting_key, row.setting_value),
+        current,
+      ));
       for (const row of data) {
         if (row.setting_key === 'christmas_theme_enabled') setEnabled(row.setting_value === 'true');
         if (row.setting_key === 'christmas_theme_snow') setSnow(row.setting_value !== 'false');
@@ -69,6 +123,7 @@ export default function ChristmasTheme() {
         (payload) => {
           const row = (payload.new ?? null) as { setting_key: string; setting_value: string } | null;
           if (!row) return;
+          setDisplaySettings((current) => applyDisplaySetting(current, row.setting_key, row.setting_value));
           if (row.setting_key === 'christmas_theme_enabled') setEnabled(row.setting_value === 'true');
           if (row.setting_key === 'christmas_theme_snow') setSnow(row.setting_value !== 'false');
         },
@@ -83,6 +138,8 @@ export default function ChristmasTheme() {
       supabase.removeChannel(channel);
     };
   }, []);
+
+  const [displaySettings, setDisplaySettings] = useState(DEFAULT_DISPLAY_SETTINGS);
 
   if (!enabled) return null;
 
@@ -111,15 +168,15 @@ export default function ChristmasTheme() {
       )}
 
       {/* Reindeer & sleigh flying across, dropping gifts */}
-      <div className="xmas-fly fixed top-14 sm:top-16 left-0 z-[70]">
-        <span className="xmas-gift xmas-gift-1" style={{ left: '64px' }}>🎁</span>
-        <span className="xmas-gift xmas-gift-2" style={{ left: '104px' }}>🎁</span>
+      <div className="xmas-fly fixed top-14 sm:top-16 left-0 z-[70]" style={{ animationDuration: `${displaySettings.flightSpeed}s` }}>
+        <span className="xmas-gift xmas-gift-1" style={{ left: `${displaySettings.reindeerSize * 0.45}px`, fontSize: `${displaySettings.giftSize}px` }}>🎁</span>
+        <span className="xmas-gift xmas-gift-2" style={{ left: `${displaySettings.reindeerSize * 0.72}px`, fontSize: `${displaySettings.giftSize}px` }}>🎁</span>
         <span className="xmas-bob block">
-          <ReindeerSleigh />
+          <ReindeerSleigh width={displaySettings.reindeerSize} />
         </span>
       </div>
 
-      <div className="xmas-santa-journey fixed bottom-1 left-1 sm:bottom-3 sm:left-3 z-40 flex flex-col items-center">
+      <div className="xmas-santa-journey fixed bottom-1 left-1 sm:bottom-3 sm:left-3 z-40 flex flex-col items-center" style={{ width: `${displaySettings.santaSize}px` }}>
         <div className="xmas-santa-caption rounded-2xl bg-white/95 border-2 border-red-500 px-3 py-1.5 shadow-lg">
           <p className="text-[11px] sm:text-xs font-bold text-red-600 whitespace-nowrap">Merry Christmas!</p>
         </div>
