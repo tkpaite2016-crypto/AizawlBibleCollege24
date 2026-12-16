@@ -30,6 +30,7 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
   const [gameEnabled, setGameEnabled] = useState(true);
   const [floaters, setFloaters] = useState<Floater[]>([]);
   const [score, setScore] = useState(0);
+  const [savedTotal, setSavedTotal] = useState<number | null>(null);
   const [collected, setCollected] = useState<Floater[]>([]);
   const [panelOpen, setPanelOpen] = useState(false);
   const [scores, setScores] = useState<LeaderboardRow[]>([]);
@@ -152,7 +153,7 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
     if (!trimmed || scoreRef.current < 1) return;
     setSubmitting(true);
     setSubmitError('');
-    const { error } = await supabase.rpc('submit_christmas_game_score', {
+    const { data, error } = await supabase.rpc('submit_christmas_game_score', {
       p_player_name: trimmed,
       p_score: scoreRef.current,
     });
@@ -160,6 +161,8 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
       setSubmitState('error');
       setSubmitError('Could not save your score. Please try again.');
     } else {
+      const updatedTotal = Array.isArray(data) ? Number(data[0]?.score) : 0;
+      if (Number.isFinite(updatedTotal) && updatedTotal > 0) setSavedTotal(updatedTotal);
       window.localStorage.setItem(PLAYER_NAME_STORAGE_KEY, trimmed);
       setName(trimmed);
       setSubmitState('done');
@@ -172,18 +175,20 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
 
   if (!gameEnabled) return null;
 
+  const totalScore = (savedTotal ?? 0) + score;
+
   return (
     <>
       {/* Score badge */}
-      {score > 0 && (
+      {totalScore > 0 && (
         <button
           type="button"
           onClick={() => setPanelOpen(true)}
           className="xmas-game-pop fixed top-24 right-3 sm:top-28 sm:right-4 z-[80] flex items-center gap-2 rounded-full bg-white/95 border-2 border-red-500 px-3 py-1.5 shadow-lg transition-transform hover:scale-105"
-          aria-label={`You have ${score} holiday points. Open the leaderboard.`}
+          aria-label={`You have ${totalScore} holiday points. Open the leaderboard.`}
         >
           <span aria-hidden="true">🎁</span>
-          <span className="text-sm font-bold text-navy-900">{score}</span>
+          <span className="text-sm font-bold text-navy-900">{totalScore}</span>
         </button>
       )}
 
@@ -240,8 +245,8 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
 
             <div className="px-5 py-4 space-y-4">
               <div className="flex items-center justify-between rounded-xl bg-gold-50 border border-gold-200 px-4 py-3">
-                <span className="text-sm font-medium text-navy-800">Your points this visit</span>
-                <span className="text-lg font-bold text-navy-900">{score}</span>
+                <span className="text-sm font-medium text-navy-800">Your total points</span>
+                <span className="text-lg font-bold text-navy-900">{totalScore}</span>
               </div>
 
               {score > 0 && submitState !== 'done' && (
@@ -266,7 +271,7 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
               )}
               {submitState === 'done' && (
                 <p className="text-sm text-green-700 font-medium flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4" /> Score saved to the leaderboard!
+                  <Sparkles className="w-4 h-4" /> Points added to your leaderboard total!
                 </p>
               )}
 
@@ -303,7 +308,7 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
               </div>
 
               <p className="text-xs text-slate-400 text-center pt-2 border-t border-slate-100">
-                Every gift is worth 10 points. Your name is remembered on this device, and your best score is kept on the leaderboard.
+                Every gift is worth 10 points. Your name is remembered on this device, and each saved round adds to your leaderboard total.
               </p>
             </div>
           </div>
