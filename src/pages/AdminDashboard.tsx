@@ -144,6 +144,7 @@ export default function AdminDashboard() {
   // Christmas theme
   const [christmasEnabled, setChristmasEnabled] = useState(false);
   const [christmasSnow, setChristmasSnow] = useState(true);
+  const [christmasGameEnabled, setChristmasGameEnabled] = useState(true);
   const [christmasDisplay, setChristmasDisplay] = useState(DEFAULT_CHRISTMAS_DISPLAY);
   const [christmasSaving, setChristmasSaving] = useState(false);
 
@@ -269,6 +270,7 @@ export default function AdminDashboard() {
     setGreetingImageUrl(getSetting('principal_greeting_image'));
     setChristmasEnabled(getSetting('christmas_theme_enabled') === 'true');
     setChristmasSnow(getSetting('christmas_theme_snow') !== 'false');
+    setChristmasGameEnabled(getSetting('christmas_game_enabled') !== 'false');
     setChristmasDisplay({
       santaSize: Number(getSetting('christmas_santa_size')) || DEFAULT_CHRISTMAS_DISPLAY.santaSize,
       reindeerSize: Number(getSetting('christmas_reindeer_size')) || DEFAULT_CHRISTMAS_DISPLAY.reindeerSize,
@@ -445,11 +447,12 @@ export default function AdminDashboard() {
   }
 
   // ── Christmas theme ──────────────────────────────────────────
-  async function saveChristmasTheme(nextEnabled: boolean, nextSnow: boolean) {
+  async function saveChristmasTheme(nextEnabled: boolean, nextSnow: boolean, nextGame: boolean = christmasGameEnabled) {
     setChristmasSaving(true);
     const updates = [
       { setting_key: 'christmas_theme_enabled', setting_value: nextEnabled ? 'true' : 'false' },
       { setting_key: 'christmas_theme_snow', setting_value: nextSnow ? 'true' : 'false' },
+      { setting_key: 'christmas_game_enabled', setting_value: nextGame ? 'true' : 'false' },
       { setting_key: 'christmas_santa_size', setting_value: String(christmasDisplay.santaSize) },
       { setting_key: 'christmas_reindeer_size', setting_value: String(christmasDisplay.reindeerSize) },
       { setting_key: 'christmas_gift_size', setting_value: String(christmasDisplay.giftSize) },
@@ -2244,6 +2247,16 @@ export default function AdminDashboard() {
                     <div>
                       <p className="font-medium text-navy-900 text-sm">Falling Snowflakes</p>
                       <p className="text-xs text-slate-500">{christmasSnow ? 'Snow falls gently across the screen' : 'No snow — only Santa and the reindeer'}</p>
+                    </div>
+                  </div>
+                  <div className={`flex items-center gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200 transition-opacity ${christmasEnabled ? '' : 'opacity-50'}`}>
+                    <button type="button" disabled={christmasSaving || !christmasEnabled} onClick={() => { const next = !christmasGameEnabled; setChristmasGameEnabled(next); saveChristmasTheme(christmasEnabled, christmasSnow, next); }}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${christmasGameEnabled ? 'bg-navy-700' : 'bg-slate-300'}`}>
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${christmasGameEnabled ? 'translate-x-6' : 'translate-x-1'}`} />
+                    </button>
+                    <div>
+                      <p className="font-medium text-navy-900 text-sm">Gift Catch Game</p>
+                      <p className="text-xs text-slate-500">{christmasGameEnabled ? 'Visitors can click falling gifts for points and a leaderboard' : 'Gifts fall as decoration only and cannot be collected'}</p>
                     </div>
                   </div>
 

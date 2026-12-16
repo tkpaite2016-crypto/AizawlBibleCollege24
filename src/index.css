@@ -479,3 +479,30 @@
   100% { opacity: 0; transform: scale(0.9); }
 }
 .xmas-santa-caption { animation: xmas-santa-caption 16s ease-in-out infinite; }
+
+/* Gift Catch mini game */
+@keyframes xmas-game-drop {
+  0%   { opacity: 0; transform: translateY(-6vh) translateX(0) rotate(0deg); }
+  8%   { opacity: 1; }
+  100% { opacity: 0.9; transform: translateY(96vh) translateX(var(--xmas-drift, 3vw)) rotate(340deg); }
+}
+.xmas-game-drop {
+  animation: xmas-game-drop var(--xmas-fall-ms, 4500ms) linear forwards;
+  will-change: transform;
+  line-height: 1;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.25));
+}
+.xmas-game-drop:hover span { transform: scale(1.3); }
+.xmas-game-drop span { display: inline-block; transition: transform 0.15s ease-out; }
+
+@keyframes xmas-game-pop {
+  0%   { transform: scale(0.6); opacity: 0; }
+  60%  { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.xmas-game-pop { animation: xmas-game-pop 0.3s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-game-drop { animation: none; top: 20vh; }
+  .xmas-game-pop { animation: none; }
+}

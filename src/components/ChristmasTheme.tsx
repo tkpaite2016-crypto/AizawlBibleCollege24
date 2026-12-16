@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import ChristmasGiftGame from './ChristmasGiftGame';
 
 const SETTINGS_POLL_MS = 30000;
 const DISPLAY_SETTING_KEYS = [
@@ -143,7 +144,8 @@ export default function ChristmasTheme() {
   if (!enabled) return null;
 
   return (
-    <div aria-hidden="true" className="pointer-events-none select-none">
+    <>
+      <div aria-hidden="true" className="pointer-events-none select-none">
       {/* Falling snowflakes */}
       {snow && (
         <div className="fixed inset-0 z-30 overflow-hidden">
@@ -175,6 +177,11 @@ export default function ChristmasTheme() {
         </span>
       </div>
 
+      {/* Gift Catch mini game: clickable gifts + leaderboard (interactive, so it lives outside the pointer-events-none wrapper) */}
+      </div>
+      <ChristmasGiftGame giftSize={displaySettings.giftSize} />
+      <div className="pointer-events-none select-none" aria-hidden="true">
+
       <div className="xmas-santa-journey fixed bottom-1 left-1 sm:bottom-3 sm:left-3 z-40 flex flex-col items-center" style={{ width: `${displaySettings.santaSize}px` }}>
         <div className="xmas-santa-caption rounded-2xl bg-white/95 border-2 border-red-500 px-3 py-1.5 shadow-lg">
           <p className="text-[11px] sm:text-xs font-bold text-red-600 whitespace-nowrap">Merry Christmas!</p>
@@ -185,6 +192,7 @@ export default function ChristmasTheme() {
           className="xmas-santa-image drop-shadow-lg"
         />
       </div>
-    </div>
+      </div>
+    </>
   );
 }
