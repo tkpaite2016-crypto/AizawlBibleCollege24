@@ -7,6 +7,7 @@ const FLIGHT_MS = 22000;
 const FALL_MS = 4500;
 const MAX_FLOATERS = 6;
 const LEADERBOARD_SIZE = 10;
+const PLAYER_NAME_STORAGE_KEY = 'christmas-gift-game-player-name';
 
 type LeaderboardRow = {
   id: string;
@@ -42,6 +43,11 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
   const scoreRef = useRef(0);
 
   // Follow the admin theme/game toggle from the database (realtime + polling).
+  useEffect(() => {
+    const savedName = window.localStorage.getItem(PLAYER_NAME_STORAGE_KEY);
+    if (savedName) setName(savedName.slice(0, 24));
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -146,16 +152,16 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
     if (!trimmed || scoreRef.current < 1) return;
     setSubmitting(true);
     setSubmitError('');
-    const { data: userData } = await supabase.auth.getUser();
-    const { error } = await supabase.from('christmas_game_scores').insert({
-      player_name: trimmed,
-      score: scoreRef.current,
-      user_id: userData?.user?.id ?? null,
+    const { error } = await supabase.rpc('submit_christmas_game_score', {
+      p_player_name: trimmed,
+      p_score: scoreRef.current,
     });
     if (error) {
       setSubmitState('error');
       setSubmitError('Could not save your score. Please try again.');
     } else {
+      window.localStorage.setItem(PLAYER_NAME_STORAGE_KEY, trimmed);
+      setName(trimmed);
       setSubmitState('done');
       scoreRef.current = 0;
       setScore(0);
@@ -297,7 +303,7 @@ export default function ChristmasGiftGame({ giftSize }: { giftSize: number }) {
               </div>
 
               <p className="text-xs text-slate-400 text-center pt-2 border-t border-slate-100">
-                Every gift you click is worth 10 points. Points reset after saving, then you can keep collecting!
+                Every gift is worth 10 points. Your name is remembered on this device, and your best score is kept on the leaderboard.
               </p>
             </div>
           </div>
