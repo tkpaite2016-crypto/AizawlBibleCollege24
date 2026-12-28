@@ -6,6 +6,7 @@
 - Animated decorative scenes: Santa walking/jumping/waving, reindeer, snowfall, "Merry Christmas!" message.
 - "Gift Catch" mini game: reindeer drop clickable gifts (10 pts each); visitors collect points, save a name, and see a shared top-10 leaderboard.
 - Admin controls manage theme and game behavior via Site Settings.
+- "Verse of the Day" feature: homepage card showing a daily Bible verse with share/download/copy actions.
 
 ## Brand personality & voice
 
@@ -30,11 +31,14 @@
 - Signed-in users' scores link to their account; visitors can play/save without an account. Anonymous players' game name is remembered in localStorage on the device; replays update their existing record.
 - Gift Catch is admin-toggled, database-backed with instant updates; theme off hides the game too.
 - Earlier fix: invisible Santa resolved via URL-safe image asset copy, keeping animation/layout logic unchanged.
+- Verse of the Day (completed): data file contains a full-year verse collection (well over 366 unique verses); each calendar day maps to one verse, no repeats within a 365-day cycle. Replaced an older 42-verse picker while keeping display and share/download/copy logic untouched.
+- Occasion verses on special days, with occasion name shown on the card (e.g. "· Christmas Day"): fixed-date holidays (New Year, Epiphany, Republic Day India, Valentine's, Women's Day, Labour Day, Independence Day India, Teachers' Day, Gandhi Jayanti, Children's Day, Christmas Eve/Day/Boxing Day, New Year's Eve) plus Easter-cycle dates (Ash Wednesday, Palm Sunday, Maundy Thursday, Good Friday, Easter Sunday, Ascension, Pentecost) computed automatically for every year.
+- Verse of the Day is fully automatic (date-driven, no admin step) and responsive.
 - Auth: keep authentication requirements and references to secure storage; never store credentials in code or memory.
 
 ## Open questions & assumptions
 
-- Exact app domain/purpose beyond seasonal themes is unclear.
+- Exact app domain/purpose beyond seasonal themes and Verse of the Day is unclear (appears faith/festival-oriented, India-relevant holidays).
 - Unknown whether multiple seasonal themes exist or only Christmas.
 - Assumption: anonymous leaderboard entries need no moderation; unclear if duplicate/abusive names are handled.
 - localStorage identity is device-only; a new device/browser creates a separate entry unless the normalized name matches.
