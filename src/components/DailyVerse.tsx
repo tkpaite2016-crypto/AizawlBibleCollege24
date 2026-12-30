@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { BookOpen, Share2, Download, Loader, Copy, CheckCircle, Heart, X } from 'lucide-react';
+import { BookOpen, Share2, Download, Loader, Copy, CheckCircle, Heart, X, Share } from 'lucide-react';
 import { getVerseForDate, type DailyVerse as DailyVerseData } from '../data/dailyVerses';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
@@ -34,6 +34,42 @@ export default function DailyVerse() {
   const [favLoading, setFavLoading] = useState(false);
   const [favSaving, setFavSaving] = useState(false);
   const [favPanelOpen, setFavPanelOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!favPanelOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFavPanelOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [favPanelOpen]);
+
+  const copyFavorite = useCallback((f: FavoriteRow) => {
+    const shareText = `"${f.verse_text}" - ${f.reference} (NIV)\n\nShared from Aizawl Bible College\nhttps://aizawlbiblecollege.in`;
+    navigator.clipboard.writeText(shareText).then(() => {
+      setCopiedId(f.id);
+      setTimeout(() => setCopiedId(null), 2500);
+    });
+  }, []);
+
+  const shareFavorite = useCallback(async (f: FavoriteRow) => {
+    const shareText = `"${f.verse_text}" - ${f.reference} (NIV)`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: 'Bible Verse', text: shareText });
+        return;
+      } catch {
+        // user dismissed the share sheet — fall through to copy
+      }
+    }
+    copyFavorite(f);
+  }, [copyFavorite]);
 
   const loadFavorites = useCallback(async () => {
     if (!user) {
@@ -477,23 +513,37 @@ export default function DailyVerse() {
 
       {favPanelOpen && (
         <div
-          className="fixed inset-0 z-[100] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-[100] bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200"
           onClick={() => setFavPanelOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="My Favorite Verses"
         >
           <div
-            className="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col"
+            className="w-full max-w-lg bg-white rounded-2xl shadow-2xl max-h-[85vh] md:max-h-[80vh] flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
-              <h3 className="font-serif font-bold text-navy-900 text-lg">My Favorite Verses</h3>
+            <div className="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-navy-900 to-navy-800">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-gold-500 flex items-center justify-center">
+                  <Heart className="w-4.5 h-4.5 text-white fill-current" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-bold text-white text-lg leading-tight">My Favorite Verses</h3>
+                  {user && favorites.length > 0 && (
+                    <p className="text-gold-400 text-xs">{favorites.length} saved</p>
+                  )}
+                </div>
+              </div>
               <button
                 onClick={() => setFavPanelOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+                className="p-2 text-white/70 hover:text-white rounded-lg hover:bg-white/10 transition-colors"
+                title="Close"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="overflow-y-auto p-4">
+            <div className="overflow-y-auto p-4 sm:p-5 flex-1">
               {!user ? (
                 <p className="text-slate-600 text-sm text-center py-8 px-4">
                   Please <a href="/login" className="text-gold-600 font-semibold hover:underline">sign in</a> to save and view your favorite verses.
@@ -511,23 +561,43 @@ export default function DailyVerse() {
                   {favorites.map((f) => (
                     <li key={f.id} className="rounded-xl border border-slate-200 p-4 hover:border-gold-400 transition-colors">
                       <p className="text-slate-700 text-sm leading-relaxed font-serif italic">"{f.verse_text}"</p>
-                      <div className="flex items-center justify-between mt-3">
-                        <div>
+                      <div className="flex items-start justify-between gap-3 mt-3">
+                        <div className="min-w-0">
                           <p className="text-gold-600 font-semibold text-sm">— {f.reference} <span className="text-slate-400 font-normal">(NIV)</span></p>
                           {f.occasion && <p className="text-slate-400 text-xs mt-0.5">{f.occasion}</p>}
+                          <p className="text-slate-400 text-xs mt-0.5">
+                            {new Date(f.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          </p>
                         </div>
-                        <button
-                          onClick={() => removeFavorite(f.id)}
-                          className="p-1.5 text-slate-300 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors"
-                          title="Remove from Favorites"
-                        >
-                          <Heart className="w-4 h-4 fill-current" />
-                        </button>
-                        <p className="text-slate-400 text-xs ml-auto">
-                          {new Date(f.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                        </p>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            onClick={() => shareFavorite(f)}
+                            className="p-2 bg-gold-500 hover:bg-gold-400 text-navy-900 rounded-lg transition-colors"
+                            title="Share"
+                          >
+                            <Share className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => copyFavorite(f)}
+                            className={`p-2 rounded-lg transition-all ${
+                              copiedId === f.id
+                                ? 'bg-green-500/20 text-green-600'
+                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            }`}
+                            title={copiedId === f.id ? 'Copied!' : 'Copy Text'}
+                          >
+                            {copiedId === f.id ? <CheckCircle className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                          </button>
+                          <button
+                            onClick={() => removeFavorite(f.id)}
+                            className="p-2 bg-slate-100 text-slate-600 hover:bg-red-50 hover:text-red-500 rounded-lg transition-colors"
+                            title="Remove from Favorites"
+                          >
+                            <Heart className="w-4 h-4 fill-current" />
+                          </button>
+                        </div>
                       </div>
-      </li>
+                    </li>
                   ))}
                 </ul>
               )}
