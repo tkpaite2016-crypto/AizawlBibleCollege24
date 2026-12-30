@@ -1,6 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { BookOpen, Share2, Download, Loader, Copy, CheckCircle } from 'lucide-react';
+import { BookOpen, Share2, Download, Loader, Copy, CheckCircle, Heart, X } from 'lucide-react';
 import { getVerseForDate, type DailyVerse as DailyVerseData } from '../data/dailyVerses';
+import { supabase } from '../lib/supabase';
+import { useAuth } from '../contexts/AuthContext';
+
+interface FavoriteRow {
+  id: string;
+  reference: string;
+  verse_text: string;
+  occasion: string | null;
+  created_at: string;
+}
 
 // Verse of the day: one verse per day, no repeats within a year,
 // with special-occasion verses on fixed dates and Easter-based feasts
@@ -19,10 +29,66 @@ export default function DailyVerse() {
   const [generating, setGenerating] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [, setImageUrl] = useState<string | null>(null);
+  const { user } = useAuth();
+  const [favorites, setFavorites] = useState<FavoriteRow[]>([]);
+  const [favLoading, setFavLoading] = useState(false);
+  const [favSaving, setFavSaving] = useState(false);
+  const [favPanelOpen, setFavPanelOpen] = useState(false);
+
+  const loadFavorites = useCallback(async () => {
+    if (!user) {
+      setFavorites([]);
+      return;
+    }
+    setFavLoading(true);
+    const { data, error } = await supabase
+      .from('verse_favorites')
+      .select('id, reference, verse_text, occasion, created_at')
+      .order('created_at', { ascending: false });
+    if (!error) setFavorites(data ?? []);
+    setFavLoading(false);
+  }, [user]);
 
   useEffect(() => {
     const todayVerse = getVerseOfTheDay();
     setVerse(todayVerse);
+  }, []);
+
+  useEffect(() => {
+    if (user) loadFavorites();
+  }, [user, loadFavorites]);
+
+  const isFavorite = favorites.some((f) => f.reference === verse?.reference);
+
+  const toggleFavorite = useCallback(async () => {
+    if (!user || !verse || favSaving) return;
+    setFavSaving(true);
+    if (isFavorite) {
+      const existing = favorites.find((f) => f.reference === verse.reference);
+      if (existing) {
+        const { error } = await supabase
+          .from('verse_favorites')
+          .delete()
+          .eq('id', existing.id);
+        if (!error) setFavorites((prev) => prev.filter((f) => f.id !== existing.id));
+      }
+    } else {
+      const { data, error } = await supabase
+        .from('verse_favorites')
+        .insert({ reference: verse.reference, verse_text: verse.verse, occasion: verse.occasion ?? null })
+        .select('id, reference, verse_text, occasion, created_at')
+        .maybeSingle();
+      if (!error && data) setFavorites((prev) => [data, ...prev]);
+    }
+    setFavSaving(false);
+  }, [user, verse, favSaving, isFavorite, favorites]);
+
+  const removeFavorite = useCallback(async (id: string) => {
+    const { error } = await supabase
+      .from('verse_favorites')
+      .delete()
+      .eq('id', id);
+    if (!error) setFavorites((prev) => prev.filter((f) => f.id !== id));
   }, []);
 
   // Wrap text and return lines
@@ -334,6 +400,40 @@ export default function DailyVerse() {
 
               {/* Share buttons */}
               <div className="flex items-center gap-2 mt-6 pt-5 border-t border-white/10">
+                {user ? (
+                  <button
+                    onClick={toggleFavorite}
+                    disabled={favSaving}
+                    className={`p-2.5 rounded-xl transition-all ${
+                      isFavorite
+                        ? 'bg-red-500/20 text-red-400 hover:bg-red-500/30'
+                        : 'bg-white/10 text-white hover:bg-white/20'
+                    } disabled:opacity-70`}
+                    title={isFavorite ? 'Remove from Favorites' : 'Save to Favorites'}
+                  >
+                    <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
+                  </button>
+                ) : (
+                  <button
+                    onClick={() => setFavPanelOpen(true)}
+                    className="p-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors"
+                    title="Save to Favorites"
+                  >
+                    <Heart className="w-5 h-5" />
+                  </button>
+                )}
+                <button
+                  onClick={() => setFavPanelOpen(true)}
+                  className="p-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl transition-colors relative"
+                  title="My Favorite Verses"
+                >
+                  <BookOpen className="w-5 h-5" />
+                  {user && favorites.length > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-gold-500 text-navy-900 text-[10px] font-bold rounded-full flex items-center justify-center">
+                      {favorites.length}
+                    </span>
+                  )}
+                </button>
                 <button
                   onClick={handleShareAsImage}
                   disabled={generating}
@@ -374,6 +474,67 @@ export default function DailyVerse() {
           </div>
         </div>
       </section>
+
+      {favPanelOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setFavPanelOpen(false)}
+        >
+          <div
+            className="w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+              <h3 className="font-serif font-bold text-navy-900 text-lg">My Favorite Verses</h3>
+              <button
+                onClick={() => setFavPanelOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="overflow-y-auto p-4">
+              {!user ? (
+                <p className="text-slate-600 text-sm text-center py-8 px-4">
+                  Please <a href="/login" className="text-gold-600 font-semibold hover:underline">sign in</a> to save and view your favorite verses.
+                </p>
+              ) : favLoading ? (
+                <div className="flex justify-center py-10">
+                  <Loader className="w-6 h-6 animate-spin text-gold-500" />
+                </div>
+              ) : favorites.length === 0 ? (
+                <p className="text-slate-500 text-sm text-center py-10 px-4">
+                  No favorites yet. Tap the heart on the Verse of the Day to save it here.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {favorites.map((f) => (
+                    <li key={f.id} className="rounded-xl border border-slate-200 p-4 hover:border-gold-400 transition-colors">
+                      <p className="text-slate-700 text-sm leading-relaxed font-serif italic">"{f.verse_text}"</p>
+                      <div className="flex items-center justify-between mt-3">
+                        <div>
+                          <p className="text-gold-600 font-semibold text-sm">— {f.reference} <span className="text-slate-400 font-normal">(NIV)</span></p>
+                          {f.occasion && <p className="text-slate-400 text-xs mt-0.5">{f.occasion}</p>}
+                        </div>
+                        <button
+                          onClick={() => removeFavorite(f.id)}
+                          className="p-1.5 text-slate-300 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors"
+                          title="Remove from Favorites"
+                        >
+                          <Heart className="w-4 h-4 fill-current" />
+                        </button>
+                        <p className="text-slate-400 text-xs ml-auto">
+                          {new Date(f.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        </p>
+                      </div>
+      </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
