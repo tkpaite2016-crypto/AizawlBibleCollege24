@@ -12,6 +12,8 @@ export default function CertificatePreview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Load whenever the route's userId changes; loadUser reads userId.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (userId) {
       loadUser();

@@ -209,6 +209,8 @@ export default function AdminDashboard() {
   const [paymentSettingsSaving, setPaymentSettingsSaving] = useState(false);
   const [paymentSettingsSuccess, setPaymentSettingsSuccess] = useState(false);
 
+  // Run once on mount: loads all dashboard data; loadData is defined below.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadData(); }, []);
 
   async function loadData() {

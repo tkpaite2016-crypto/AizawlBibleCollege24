@@ -65,6 +65,8 @@ export default function NoticeBoard() {
         }
       }
     });
+  // Effect intentionally keyed on category; noticeId is read inside the query callback.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category]);
 
   function shareNotice(notice: Notice, e: React.MouseEvent) {

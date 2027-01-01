@@ -23,6 +23,8 @@ export default function UserLogin() {
     if (autoLogin === 'true' && emailParam && passwordParam) {
       handleAutoLogin(decodeURIComponent(emailParam), decodeURIComponent(passwordParam));
     }
+  // Auto-login handoff from email confirmation; handleAutoLogin is defined below.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   function getPostLoginDestination() {

@@ -97,6 +97,8 @@ export default function Transaction() {
       setStudentError('');
       setSearchParams({}, { replace: true });
     }
+  // Opens the add-student flow once when arriving via /transactions?add_student=true.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   useEffect(() => {
@@ -108,6 +110,8 @@ export default function Transaction() {
       loadRecentTx();
       loadAllPaymentRequests();
     }
+  // Initial transaction load keyed to the signed-in profile; loaders are defined below.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id]);
 
   async function loadRazorpaySettings() {

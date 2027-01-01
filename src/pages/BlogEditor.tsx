@@ -152,7 +152,6 @@ export default function BlogEditor() {
   async function ensureUniqueSlug(base: string, excludeId?: string): Promise<string> {
     let slug = base || 'untitled';
     let suffix = 1;
-    // eslint-disable-next-line no-constant-condition
     while (true) {
       let q = supabase.from('blog_posts').select('id').eq('slug', slug);
       if (excludeId) q = q.neq('id', excludeId);

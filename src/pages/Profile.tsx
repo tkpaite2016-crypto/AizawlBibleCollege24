@@ -113,6 +113,8 @@ export default function Profile() {
       searchParams.delete('open_profile');
       setSearchParams(searchParams, { replace: true });
     }
+  // Auto-opens the edit form when arriving via /?open_profile=true; runs per profile load.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile, profileLoading, searchParams, setSearchParams]);
 
   function openEdit() {
@@ -216,6 +218,8 @@ export default function Profile() {
     if (profile.role === 'admin' || profile.role === 'faculty') {
       loadMyArticles();
     }
+  // Initial data load keyed to the signed-in profile; loaders are defined below.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile?.id, profile?.role]);
 
   async function loadMyArticles() {
