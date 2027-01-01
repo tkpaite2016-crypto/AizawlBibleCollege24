@@ -146,7 +146,7 @@ export default function DailyVerse() {
     return lines;
   }
 
-  // Generate image with logo and watermark
+  // Generate a branded verse image with a random scenic background
   const generateImage = useCallback(async () => {
     if (!verse || !canvasRef.current) return null;
 
@@ -154,160 +154,165 @@ export default function DailyVerse() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    const W = 1080;
-    const H = 1080;
+    const W = 1600;
+    const H = 900;
     canvas.width = W;
     canvas.height = H;
 
-    // === BACKGROUND: deep navy gradient ===
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#070F25');
-    bg.addColorStop(0.45, '#0F1B3D');
-    bg.addColorStop(1, '#040A1A');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    const backgroundSources = [
+      '/images/image%20copy%203.png',
+      '/images/image%20copy%204.png',
+    ];
+    const backgroundSource = backgroundSources[Math.floor(Math.random() * backgroundSources.length)];
 
-    // Subtle radial glow at center
-    const glow = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, 520);
-    glow.addColorStop(0, 'rgba(201,162,39,0.07)');
-    glow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-
-    // === BORDER FRAMES ===
-    const p = 30;
-    ctx.strokeStyle = '#C9A227';
-    ctx.lineWidth = 3.5;
-    ctx.strokeRect(p, p, W - p * 2, H - p * 2);
-    ctx.strokeStyle = 'rgba(201,162,39,0.25)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(p + 10, p + 10, W - (p + 10) * 2, H - (p + 10) * 2);
-
-    // Corner ornaments
-    const cornerSize = 24;
-    const cp = p + 2;
-    ctx.strokeStyle = '#C9A227';
-    ctx.lineWidth = 2;
-    for (const [cx, cy, sx, sy] of [[cp, cp, 1, 1], [W - cp, cp, -1, 1], [cp, H - cp, 1, -1], [W - cp, H - cp, -1, -1]] as [number,number,number,number][]) {
-      ctx.beginPath();
-      ctx.moveTo(cx + sx * cornerSize, cy);
-      ctx.lineTo(cx, cy);
-      ctx.lineTo(cx, cy + sy * cornerSize);
-      ctx.stroke();
-    }
-
-    // === LOGO ===
-    let logoBottom = 60;
     try {
-      const logoImg = await new Promise<HTMLImageElement>((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = '/logo.png';
+      const background = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = backgroundSource;
       });
-      const logoSize = 110;
-      const logoH = logoSize * (logoImg.height / logoImg.width);
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(W / 2, logoBottom + logoH / 2, logoH / 2 + 4, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(201,162,39,0.5)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-      ctx.drawImage(logoImg, (W - logoSize) / 2, logoBottom, logoSize, logoH);
-      logoBottom += logoH + 16;
+      const scale = Math.max(W / background.width, H / background.height);
+      const imageWidth = background.width * scale;
+      const imageHeight = background.height * scale;
+      ctx.drawImage(background, (W - imageWidth) / 2, (H - imageHeight) / 2, imageWidth, imageHeight);
     } catch {
-      // no logo
+      const fallback = ctx.createLinearGradient(0, 0, W, H);
+      fallback.addColorStop(0, '#08234A');
+      fallback.addColorStop(1, '#D68B3A');
+      ctx.fillStyle = fallback;
+      ctx.fillRect(0, 0, W, H);
     }
 
-    // College name
-    ctx.fillStyle = '#E8D48B';
-    ctx.font = 'bold 26px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('AIZAWL BIBLE COLLEGE', W / 2, logoBottom + 4);
-    logoBottom += 34;
+    ctx.fillStyle = 'rgba(3, 17, 45, 0.2)';
+    ctx.fillRect(0, 0, W, H);
 
-    // Gold line divider
-    const drawHRule = (y: number, halfW: number, alpha = 1) => {
-      ctx.strokeStyle = `rgba(201,162,39,${alpha})`;
-      ctx.lineWidth = 1.5;
+    const topShade = ctx.createLinearGradient(0, 0, 0, 300);
+    topShade.addColorStop(0, 'rgba(1, 22, 57, 0.95)');
+    topShade.addColorStop(1, 'rgba(1, 22, 57, 0)');
+    ctx.fillStyle = topShade;
+    ctx.fillRect(0, 0, W, 320);
+
+    const bottomShade = ctx.createLinearGradient(0, 650, 0, H);
+    bottomShade.addColorStop(0, 'rgba(1, 22, 57, 0)');
+    bottomShade.addColorStop(1, 'rgba(1, 22, 57, 0.98)');
+    ctx.fillStyle = bottomShade;
+    ctx.fillRect(0, 620, W, 280);
+
+    const border = 22;
+    ctx.strokeStyle = '#E8B33F';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(border, border, W - border * 2, H - border * 2);
+    ctx.strokeStyle = 'rgba(255, 224, 145, 0.65)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(border + 10, border + 10, W - (border + 10) * 2, H - (border + 10) * 2);
+
+    const drawHRule = (x: number, y: number, width: number, color = 'rgba(232,179,63,0.9)') => {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(W / 2 - halfW, y);
-      ctx.lineTo(W / 2 + halfW, y);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + width, y);
       ctx.stroke();
     };
-    drawHRule(logoBottom, 200);
-    logoBottom += 22;
 
-    // "VERSE OF THE DAY" label
-    ctx.fillStyle = '#C9A227';
-    ctx.font = 'bold 18px Georgia, serif';
-    ctx.letterSpacing = '3px';
-    ctx.fillText('VERSE  OF  THE  DAY', W / 2, logoBottom);
-    logoBottom += 24;
+    try {
+      const logo = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = '/logo.png';
+      });
+      const logoSize = 132;
+      ctx.drawImage(logo, 92, 46, logoSize, logoSize * (logo.height / logo.width));
+    } catch {
+      // The wordmark remains visible if the logo cannot be loaded.
+    }
 
-    // Date
-    ctx.fillStyle = 'rgba(232,212,139,0.8)';
-    ctx.font = 'italic 20px Georgia, serif';
-    const dateStr = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    ctx.fillText(dateStr, W / 2, logoBottom);
-    logoBottom += 24;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 40px Georgia, serif';
+    ctx.fillText('AIZAWL BIBLE COLLEGE', 270, 92);
+    ctx.fillStyle = '#E8B33F';
+    ctx.font = 'bold 31px Georgia, serif';
+    ctx.fillText('VERSE OF THE DAY', 270, 142);
+    drawHRule(270, 165, 270);
+    drawHRule(575, 165, 270);
 
-    drawHRule(logoBottom, 260, 0.4);
-    logoBottom += 18;
+    const date = new Date();
+    const dateText = date.toLocaleDateString('en-IN', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.font = 'italic 25px Georgia, serif';
+    ctx.fillText(dateText, W / 2, 188);
+    if (verse.occasion) {
+      ctx.fillStyle = '#F6D27B';
+      ctx.font = 'bold 18px Arial, sans-serif';
+      ctx.fillText(verse.occasion.toUpperCase(), W / 2, 216);
+    }
 
-    // === VERSE TEXT — auto-size to fill available space ===
-    const textPad = 80; // horizontal padding from edges
-    const maxTextW = W - textPad * 2;
-    const bottomReserved = 120; // space for reference + footer
-    const availableH = H - logoBottom - bottomReserved;
-
-    // Try font sizes from large to small until content fits
-    let fontSize = 46;
+    const quoteAreaTop = 270;
+    const quoteAreaBottom = 620;
+    const maxTextWidth = 1230;
+    let fontSize = 58;
     let verseLines: string[] = [];
-    while (fontSize >= 22) {
+    while (fontSize >= 30) {
       ctx.font = `italic ${fontSize}px Georgia, serif`;
-      verseLines = wrapText(ctx, `\u201C${verse.verse}\u201D`, maxTextW);
-      const lineH = fontSize * 1.42;
-      const totalH = verseLines.length * lineH;
-      if (totalH <= availableH * 0.82) break;
+      verseLines = wrapText(ctx, verse.verse, maxTextWidth);
+      if (verseLines.length * fontSize * 1.22 <= quoteAreaBottom - quoteAreaTop) break;
       fontSize -= 2;
     }
 
-    const lineH = fontSize * 1.42;
-    const totalVerseH = verseLines.length * lineH;
-    const verseStartY = logoBottom + (availableH - totalVerseH) / 2;
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `italic ${fontSize}px Georgia, serif`;
+    const lineHeight = fontSize * 1.22;
+    const verseHeight = verseLines.length * lineHeight;
+    const verseStartY = quoteAreaTop + (quoteAreaBottom - quoteAreaTop - verseHeight) / 2 + fontSize;
     ctx.textAlign = 'center';
-    verseLines.forEach((line, i) => {
-      ctx.fillText(line, W / 2, verseStartY + i * lineH);
+    ctx.font = `bold 112px Georgia, serif`;
+    ctx.fillStyle = '#E8B33F';
+    ctx.fillText('\u201C', 185, verseStartY - 8);
+    ctx.fillText('\u201D', W - 185, verseStartY + verseHeight - 20);
+
+    ctx.font = `italic ${fontSize}px Georgia, serif`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(0, 12, 34, 0.8)';
+    ctx.shadowBlur = 8;
+    verseLines.forEach((line, index) => {
+      ctx.fillText(line, W / 2, verseStartY + index * lineHeight);
     });
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
 
-    const afterVerseY = verseStartY + totalVerseH + 28;
+    const referenceY = 700;
+    const referenceWidth = Math.min(590, Math.max(430, ctx.measureText(`— ${verse.reference}`).width + 150));
+    ctx.fillStyle = 'rgba(2, 25, 62, 0.94)';
+    ctx.strokeStyle = '#E8B33F';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect((W - referenceWidth) / 2, referenceY - 50, referenceWidth, 94, 47);
+    ctx.fill();
+    ctx.stroke();
 
-    // Thin divider above reference
-    drawHRule(afterVerseY, 180, 0.45);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `bold ${Math.min(39, fontSize + 4)}px Georgia, serif`;
+    ctx.fillText(`— ${verse.reference}`, W / 2, referenceY - 3);
+    ctx.fillStyle = '#F6D27B';
+    ctx.font = 'italic 21px Georgia, serif';
+    ctx.fillText('(New International Version)', W / 2, referenceY + 29);
 
-    // Reference
-    ctx.fillStyle = '#C9A227';
-    ctx.font = `bold ${Math.min(36, fontSize + 2)}px Georgia, serif`;
-    ctx.fillText(`\u2014 ${verse.reference}`, W / 2, afterVerseY + 40);
+    ctx.fillStyle = 'rgba(2, 25, 62, 0.92)';
+    ctx.fillRect(0, 800, W, 100);
+    drawHRule(320, 846, 230, '#E8B33F');
+    drawHRule(1050, 846, 230, '#E8B33F');
+    ctx.fillStyle = '#F6D27B';
+    ctx.font = 'bold 24px Arial, sans-serif';
+    ctx.fillText('https://aizawlbiblecollege.in', W / 2, 860);
 
-    // NIV label
-    ctx.fillStyle = 'rgba(201,162,39,0.7)';
-    ctx.font = 'italic 20px Georgia, serif';
-    ctx.fillText('(New International Version)', W / 2, afterVerseY + 68);
-
-    // === FOOTER ===
-    drawHRule(H - 62, 140, 0.35);
-    ctx.fillStyle = 'rgba(232,212,139,0.65)';
-    ctx.font = 'bold 22px Arial, sans-serif';
-    ctx.fillText('https://aizawlbiblecollege.in', W / 2, H - 38);
-
-    // Convert to blob URL
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob((b) => resolve(b), 'image/png');
     });
