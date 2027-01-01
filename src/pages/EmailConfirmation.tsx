@@ -44,6 +44,8 @@ export default function EmailConfirmation() {
     });
 
     return () => subscription.unsubscribe();
+    // Redirect value is derived from searchParams inside the subscription callback.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [email, password, navigate]);
 
   async function handleResend() {

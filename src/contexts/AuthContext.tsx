@@ -149,6 +149,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- standard React context pattern: provider and hook live together
 export function useAuth() {
   return useContext(AuthContext);
 }

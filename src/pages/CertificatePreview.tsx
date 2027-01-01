@@ -13,11 +13,11 @@ export default function CertificatePreview() {
   const [error, setError] = useState('');
 
   // Load whenever the route's userId changes; loadUser reads userId.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (userId) {
       loadUser();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
   async function loadUser() {

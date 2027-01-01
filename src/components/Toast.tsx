@@ -89,6 +89,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
  *
  * @returns `{ show, dismiss, success, error, warning, info, toasts }`
  */
+// eslint-disable-next-line react-refresh/only-export-components -- standard React context pattern: provider and hook live together
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error('useToast must be used within a ToastProvider');

@@ -126,6 +126,7 @@ function DefaultFallback({ error, resetErrorBoundary }: { error: AppError; reset
  * Convenience wrapper for async route loaders that may reject.
  * Usage in route definitions: `loader: asyncLoaderWrapper(myLoader)`
  */
+// eslint-disable-next-line react-refresh/only-export-components -- utility intentionally co-located with the boundary it supports
 export function asyncLoaderWrapper<T extends (...args: never[]) => Promise<unknown>>(
   loader: T,
 ): T {
