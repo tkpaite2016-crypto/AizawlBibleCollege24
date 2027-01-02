@@ -216,6 +216,8 @@ export default function DailyVerse() {
       ctx.stroke();
     };
 
+    const headerCenterX = 880;
+    const headerDividerX = 590;
     try {
       const logo = await new Promise<HTMLImageElement>((resolve, reject) => {
         const image = new Image();
@@ -223,21 +225,28 @@ export default function DailyVerse() {
         image.onerror = reject;
         image.src = '/logo.png';
       });
-      const logoSize = 132;
-      ctx.drawImage(logo, 92, 46, logoSize, logoSize * (logo.height / logo.width));
+      const logoSize = 148;
+      ctx.drawImage(logo, 390, 46, logoSize, logoSize * (logo.height / logo.width));
     } catch {
       // The wordmark remains visible if the logo cannot be loaded.
     }
 
-    ctx.textAlign = 'left';
+    ctx.strokeStyle = '#E8B33F';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(headerDividerX, 54);
+    ctx.lineTo(headerDividerX, 184);
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 40px Georgia, serif';
-    ctx.fillText('AIZAWL BIBLE COLLEGE', 270, 92);
+    ctx.fillText('AIZAWL BIBLE COLLEGE', headerCenterX, 92);
     ctx.fillStyle = '#E8B33F';
     ctx.font = 'bold 31px Georgia, serif';
-    ctx.fillText('VERSE OF THE DAY', 270, 142);
-    drawHRule(270, 165, 270);
-    drawHRule(575, 165, 270);
+    ctx.fillText('VERSE OF THE DAY', headerCenterX, 142);
+    drawHRule(620, 143, 120);
+    drawHRule(1020, 143, 120);
 
     const date = new Date();
     const dateText = date.toLocaleDateString('en-IN', {
@@ -246,18 +255,17 @@ export default function DailyVerse() {
       month: 'long',
       year: 'numeric',
     });
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
     ctx.font = 'italic 25px Georgia, serif';
-    ctx.fillText(dateText, W / 2, 188);
+    ctx.fillText(dateText, headerCenterX, 184);
     if (verse.occasion) {
       ctx.fillStyle = '#F6D27B';
       ctx.font = 'bold 18px Arial, sans-serif';
-      ctx.fillText(verse.occasion.toUpperCase(), W / 2, 216);
+      ctx.fillText(verse.occasion.toUpperCase(), headerCenterX, 212);
     }
 
     const quoteAreaTop = 270;
-    const quoteAreaBottom = 620;
+    const quoteAreaBottom = 550;
     const maxTextWidth = 1230;
     let fontSize = 58;
     let verseLines: string[] = [];
@@ -274,20 +282,21 @@ export default function DailyVerse() {
     ctx.textAlign = 'center';
     ctx.font = `bold 112px Georgia, serif`;
     ctx.fillStyle = '#E8B33F';
-    ctx.fillText('\u201C', 185, verseStartY - 8);
-    ctx.fillText('\u201D', W - 185, verseStartY + verseHeight - 20);
+    ctx.fillText('\u201C', 245, verseStartY - 8);
+    ctx.fillText('\u201D', W - 245, verseStartY + verseHeight - 20);
 
     ctx.font = `italic ${fontSize}px Georgia, serif`;
-    ctx.fillStyle = '#FFFFFF';
-    ctx.shadowColor = 'rgba(0, 12, 34, 0.8)';
-    ctx.shadowBlur = 8;
+    ctx.fillStyle = '#102B56';
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.78)';
+    ctx.shadowBlur = 5;
     verseLines.forEach((line, index) => {
       ctx.fillText(line, W / 2, verseStartY + index * lineHeight);
     });
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
 
-    const referenceY = 700;
+    const referenceY = 620;
+    ctx.font = `bold ${Math.min(39, fontSize + 4)}px Georgia, serif`;
     const referenceWidth = Math.min(590, Math.max(430, ctx.measureText(`— ${verse.reference}`).width + 150));
     ctx.fillStyle = 'rgba(2, 25, 62, 0.94)';
     ctx.strokeStyle = '#E8B33F';
@@ -299,14 +308,13 @@ export default function DailyVerse() {
 
     ctx.textAlign = 'center';
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = `bold ${Math.min(39, fontSize + 4)}px Georgia, serif`;
     ctx.fillText(`— ${verse.reference}`, W / 2, referenceY - 3);
     ctx.fillStyle = '#F6D27B';
     ctx.font = 'italic 21px Georgia, serif';
     ctx.fillText('(New International Version)', W / 2, referenceY + 29);
 
     ctx.fillStyle = 'rgba(2, 25, 62, 0.92)';
-    ctx.fillRect(0, 800, W, 100);
+    ctx.fillRect(0, 780, W, 120);
     drawHRule(320, 846, 230, '#E8B33F');
     drawHRule(1050, 846, 230, '#E8B33F');
     ctx.fillStyle = '#F6D27B';
